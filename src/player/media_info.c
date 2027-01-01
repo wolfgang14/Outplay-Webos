@@ -5,6 +5,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+static bool hw_dts_test_enabled(void) {
+    const char *mode = getenv("OUTPLAY_AUDIO");
+    return mode && strcmp(mode, "hw-dts-test") == 0;
+}
+
 #include "../core/util.h"
 
 const char *hw_video_codec_name(enum AVCodecID codec) {
@@ -28,7 +33,14 @@ const char *hw_audio_codec_name(enum AVCodecID codec) {
     /* DTS is listed in the TV's codec table, but fed as BUFFERSTREAM the pipeline takes ~23 s of it,
        never starts its clock and never plays (webOS 10.3.2). Through the media server (the TV opening
        the file) the picture plays with no sound: it allocates no audio decoder (no ADEC resource),
-       where AC3 in the same file gets one. So it is decoded here instead. */
+       where AC3 in the same file gets one. So it is decoded here instead.
+       OUTPLAY_AUDIO=hw-dts-test overrides this (see player.c): an UNVERIFIED opt-in for a TV that has
+       had a rooted system-level DTS/TrueHD restore installed (e.g. josippapez/dts_restore_plus,
+       samuelncui/webos-earc-passthrough), which may make the TV's own decoder actually accept these.
+       Never used by default: an unpatched TV plays picture with no sound, exactly as the paragraph
+       above describes, and there is no fallback once Load is sent. */
+    case AV_CODEC_ID_DTS: return hw_dts_test_enabled() ? "DTS" : NULL;
+    case AV_CODEC_ID_TRUEHD: return hw_dts_test_enabled() ? "Dolby TrueHD" : NULL;
     default: return NULL;
     }
 }

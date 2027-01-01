@@ -2499,7 +2499,10 @@ static void *player_main(void *arg) {
         const AVCodecParameters *a = p->audio->codecpar;
         const char *audio_mode = getenv("OUTPLAY_AUDIO");
         bool force_software = audio_mode && strcmp(audio_mode, "software") == 0;
-        p->audio_in_software = force_software || !hw_audio_codec_name(a->codec_id);
+        /* Surround Opus is decoded here and sent as Dolby Digital 5.1: the TV's decoder isn't known to
+           keep more than two Opus channels. */
+        bool surround_opus = a->codec_id == AV_CODEC_ID_OPUS && a->ch_layout.nb_channels > 2;
+        p->audio_in_software = force_software || surround_opus || !hw_audio_codec_name(a->codec_id);
         if (p->audio_in_software && !open_software_audio(p, true)) {
             LOGI(TAG, "no decoder for %s audio: playing without sound", avcodec_get_name(a->codec_id));
             p->audio->discard = AVDISCARD_ALL;

@@ -6,3 +6,4 @@ third_party/src/
 tools/local.env
 HANDOFF.md
 docs/design/
+deps.log

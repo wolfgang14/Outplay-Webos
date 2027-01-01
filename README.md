@@ -1,3 +1,14 @@
+## Fork notice
+
+This is a fork of [dasunNimantha/outplay](https://github.com/dasunNimantha/outplay), adding two changes for an LG 55QNED75SRA on webOS 26:
+
+1. Multichannel Opus (5.1/7.1) is now always software-decoded and re-encoded to AC3 5.1, since this TV's hardware Opus decoder is not known to preserve more than two channels.
+2. An opt-in `OUTPLAY_AUDIO=hw-dts-test` flag that attempts hardware DTS/TrueHD passthrough, for testing against a TV that also has a rooted system-level restore such as [dts_restore_plus](https://github.com/josippapez/dts_restore_plus) or [webos-earc-passthrough](https://github.com/samuelncui/webos-earc-passthrough) installed. Off by default; unverified on an unpatched TV.
+
+See the original project above for full documentation and credit. GPL-3.0, same as upstream.
+
+---
+
 # Outplay
 
 A fast native media player for LG webOS TVs (webOS 5 and later; built and tested on a 43UR7550,
